@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Embeddable
 @Getter
@@ -33,6 +34,13 @@ public class Location extends ValueObject<Location> {
         }
 
         return Result.success(new Location(x, y));
+    }
+
+    // todo: temp, remove after getting real location
+    public static Location createRandom() {
+        var random = ThreadLocalRandom.current();
+        return new Location(random.nextInt(MIN_COORDINATE, MAX_COORDINATE + 1),
+                random.nextInt(MIN_COORDINATE, MAX_COORDINATE + 1));
     }
 
     public int calculateDistance(Location another) {

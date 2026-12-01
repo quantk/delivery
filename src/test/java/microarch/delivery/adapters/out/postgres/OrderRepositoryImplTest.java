@@ -138,4 +138,22 @@ class OrderRepositoryImplTest extends PostgresIntegrationTestBase {
                 secondAssigned.getId());
         assertThat(assigned).allMatch(o -> o.getStatus() == OrderStatus.ASSIGNED);
     }
+
+    @Test
+    void shouldFindAllNotCompletedOrders() {
+        // Arrange
+        var created = order(5, 5, 5);
+        var assigned = assignedOrder();
+        var completed = assignedOrder();
+        completed.complete().getOrElseThrow();
+        orderRepository.save(created);
+        orderRepository.save(assigned);
+        orderRepository.save(completed);
+
+        // Act
+        var notCompleted = orderRepository.findAllNotCompleted();
+
+        // Assert
+        assertThat(notCompleted).extracting(Order::getId).containsExactlyInAnyOrder(created.getId(), assigned.getId());
+    }
 }
