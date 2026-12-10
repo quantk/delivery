@@ -26,7 +26,7 @@ public class CreateOrderController implements CreateOrderApi {
 
         var handleCommandResult = createOrderCommandHandler.handle(command);
         if (handleCommandResult.isFailure())
-            throw HttpErrorException.conflict(handleCommandResult.getError());
+            throw HttpErrorException.badRequest(handleCommandResult.getError());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(new CreateOrderResponse(command.getOrderId()));
     }

@@ -24,7 +24,7 @@ public class CreateCourierController implements CreateCourierApi {
 
         var handleCommandResult = createCourierCommandHandler.handle(command);
         if (handleCommandResult.isFailure())
-            throw HttpErrorException.conflict(handleCommandResult.getError());
+            throw HttpErrorException.badRequest(handleCommandResult.getError());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new CreateCourierResponse(handleCommandResult.getValue()));

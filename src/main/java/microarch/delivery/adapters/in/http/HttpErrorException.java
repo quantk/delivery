@@ -18,12 +18,4 @@ public final class HttpErrorException extends RuntimeException {
     public static HttpErrorException badRequest(Error error) {
         return new HttpErrorException(HttpStatus.BAD_REQUEST, error);
     }
-
-    public static HttpErrorException conflict(Error error) {
-        return new HttpErrorException(HttpStatus.CONFLICT, error);
-    }
-
-    public static HttpErrorException internalServerError(Error error) {
-        return new HttpErrorException(HttpStatus.INTERNAL_SERVER_ERROR, error);
-    }
 }

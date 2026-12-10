@@ -23,7 +23,7 @@ public class CompleteOrderController implements CompleteOrderApi {
 
         var handleCommandResult = completeOrderCommandHandler.handle(command);
         if (handleCommandResult.isFailure())
-            throw HttpErrorException.conflict(handleCommandResult.getError());
+            throw HttpErrorException.badRequest(handleCommandResult.getError());
 
         return ResponseEntity.ok().build();
     }

@@ -26,7 +26,7 @@ public class GetCouriersController implements GetCouriersApi {
 
         var handleQueryResult = getAllCouriersQueryHandler.handle(query);
         if (handleQueryResult.isFailure())
-            throw HttpErrorException.internalServerError(handleQueryResult.getError());
+            throw HttpErrorException.badRequest(handleQueryResult.getError());
 
         var couriers = handleQueryResult.getValue().couriers().stream().map(GetCouriersController::toHttp).toList();
         return ResponseEntity.ok(couriers);

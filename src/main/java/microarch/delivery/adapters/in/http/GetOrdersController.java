@@ -26,7 +26,7 @@ public class GetOrdersController implements GetOrdersApi {
 
         var handleQueryResult = getNotCompletedOrdersQueryHandler.handle(query);
         if (handleQueryResult.isFailure())
-            throw HttpErrorException.internalServerError(handleQueryResult.getError());
+            throw HttpErrorException.badRequest(handleQueryResult.getError());
 
         var orders = handleQueryResult.getValue().orders().stream().map(GetOrdersController::toHttp).toList();
         return ResponseEntity.ok(orders);
