@@ -3,7 +3,7 @@ package microarch.delivery.core.application.commands;
 import libs.ddd.DomainEventPublisher;
 import libs.errs.Error;
 import libs.errs.Guard;
-import libs.errs.UnitResult;
+import libs.errs.Result;
 import microarch.delivery.core.domain.model.Location;
 import microarch.delivery.core.domain.model.courier.Courier;
 import microarch.delivery.core.ports.CourierRepository;
@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class CreateCourierCommandHandlerImpl implements CreateCourierCommandHandler {
@@ -25,21 +26,21 @@ public class CreateCourierCommandHandlerImpl implements CreateCourierCommandHand
 
     @Override
     @Transactional
-    public UnitResult<Error> handle(CreateCourierCommand command) {
+    public Result<UUID, Error> handle(CreateCourierCommand command) {
         var err = Guard.againstNull(command, "command");
         if (err != null) {
-            return UnitResult.failure(err);
+            return Result.failure(err);
         }
 
         var courierResult = Courier.create(command.getName(), Location.createRandom());
         if (courierResult.isFailure()) {
-            return UnitResult.failure(courierResult.getError());
+            return Result.failure(courierResult.getError());
         }
         var courier = courierResult.getValue();
 
         courierRepository.save(courier);
         domainEventPublisher.publish(List.of(courier));
 
-        return UnitResult.success();
+        return Result.success(courier.getId());
     }
 }
