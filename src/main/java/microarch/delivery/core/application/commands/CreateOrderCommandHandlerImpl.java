@@ -37,12 +37,9 @@ public class CreateOrderCommandHandlerImpl implements CreateOrderCommandHandler 
             return UnitResult.success();
         }
 
-        var locationResult = geoClient.getLocation(command.getStreet());
-        if (locationResult.isFailure()) {
-            return UnitResult.failure(locationResult.getError());
-        }
+        var location = geoClient.getLocation(command.getStreet());
 
-        var orderResult = Order.create(command.getOrderId(), locationResult.getValue(), command.getVolume());
+        var orderResult = Order.create(command.getOrderId(), location, command.getVolume());
         if (orderResult.isFailure()) {
             return UnitResult.failure(orderResult.getError());
         }

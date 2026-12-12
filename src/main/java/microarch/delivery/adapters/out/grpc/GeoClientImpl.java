@@ -6,9 +6,6 @@ import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import io.grpc.StatusRuntimeException;
 import jakarta.annotation.PreDestroy;
-import libs.errs.Error;
-import libs.errs.Guard;
-import libs.errs.Result;
 import microarch.delivery.ApplicationProperties;
 import microarch.delivery.core.domain.model.Location;
 import microarch.delivery.core.ports.GeoClient;
@@ -38,20 +35,19 @@ public class GeoClientImpl implements GeoClient {
     }
 
     @Override
-    public Result<Location, Error> getLocation(String street) {
-        var err = Guard.againstNullOrEmpty(street, "street");
-        if (err != null) {
-            return Result.failure(err);
-        }
-
+    public Location getLocation(String street) {
         var request = GetGeolocationRequest.newBuilder().setStreet(street).build();
         try {
-            var response = stub.withDeadlineAfter(DEADLINE_SECONDS, TimeUnit.SECONDS).getGeolocation(request);
-            var location = response.getLocation();
-            return Location.create(location.getX(), location.getY());
+            var location = stub.withDeadlineAfter(DEADLINE_SECONDS, TimeUnit.SECONDS).getGeolocation(request)
+                    .getLocation();
+            var locationResult = Location.create(location.getX(), location.getY());
+            if (locationResult.isFailure()) {
+                throw new GeoServiceException("Geo service returned invalid location for street '" + street + "': "
+                        + locationResult.getError().getMessage());
+            }
+            return locationResult.getValue();
         } catch (StatusRuntimeException e) {
-            return Result.failure(Error.of("geo.request.failed", "Geo service failed to resolve street '" + street
-                    + "': " + e.getStatus().getCode() + " " + e.getStatus().getDescription()));
+            throw new GeoServiceException("Geo service failed to resolve street '" + street + "'", e);
         }
     }
 }

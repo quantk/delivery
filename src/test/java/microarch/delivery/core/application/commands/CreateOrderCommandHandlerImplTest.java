@@ -1,8 +1,6 @@
 package microarch.delivery.core.application.commands;
 
 import libs.ddd.DomainEventPublisher;
-import libs.errs.Error;
-import libs.errs.Result;
 import microarch.delivery.core.domain.model.Location;
 import microarch.delivery.core.domain.model.Volume;
 import microarch.delivery.core.domain.model.order.Order;
@@ -16,6 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -37,7 +36,7 @@ class CreateOrderCommandHandlerImplTest {
         var orderId = UUID.randomUUID();
         var location = Location.create(3, 7).getValueOrThrow();
         when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
-        when(geoClient.getLocation("Тверская")).thenReturn(Result.success(location));
+        when(geoClient.getLocation("Тверская")).thenReturn(location);
 
         // Act
         var result = handler.handle(command(orderId, 5));
@@ -54,19 +53,18 @@ class CreateOrderCommandHandlerImplTest {
     }
 
     @Test
-    void shouldFailWhenGeoCannotResolveLocation() {
+    void shouldPropagateGeoFailureAsException() {
         // Arrange
         var orderId = UUID.randomUUID();
-        var geoError = Error.of("geo.request.failed", "unavailable");
+        var geoFailure = new IllegalStateException("unavailable");
         when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
-        when(geoClient.getLocation("Тверская")).thenReturn(Result.failure(geoError));
+        when(geoClient.getLocation("Тверская")).thenThrow(geoFailure);
 
         // Act
-        var result = handler.handle(command(orderId, 5));
+        var thrown = catchThrowable(() -> handler.handle(command(orderId, 5)));
 
         // Assert
-        assertThat(result.isFailure()).isTrue();
-        assertThat(result.getError()).isEqualTo(geoError);
+        assertThat(thrown).isSameAs(geoFailure);
         verify(orderRepository, never()).save(any());
         verify(publisher, never()).publish(any());
     }
