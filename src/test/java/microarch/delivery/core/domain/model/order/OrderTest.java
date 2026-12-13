@@ -2,6 +2,8 @@ package microarch.delivery.core.domain.model.order;
 
 import microarch.delivery.core.domain.model.Location;
 import microarch.delivery.core.domain.model.Volume;
+import microarch.delivery.core.domain.model.order.events.OrderAssignedDomainEvent;
+import microarch.delivery.core.domain.model.order.events.OrderCompletedDomainEvent;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -104,6 +106,8 @@ class OrderTest {
         // Assert
         assertThat(result.isSuccess()).isTrue();
         assertThat(order.getStatus()).isEqualTo(OrderStatus.ASSIGNED);
+        assertThat(order.getDomainEvents()).singleElement().isInstanceOfSatisfying(OrderAssignedDomainEvent.class,
+                event -> assertThat(event.getOrderId()).isEqualTo(order.getId()));
     }
 
     @Test
@@ -138,6 +142,7 @@ class OrderTest {
     void canCompleteWhenAssigned() {
         // Arrange
         var order = createAssignedOrder();
+        order.clearDomainEvents();
 
         // Act
         var result = order.complete();
@@ -145,6 +150,8 @@ class OrderTest {
         // Assert
         assertThat(result.isSuccess()).isTrue();
         assertThat(order.getStatus()).isEqualTo(OrderStatus.COMPLETED);
+        assertThat(order.getDomainEvents()).singleElement().isInstanceOfSatisfying(OrderCompletedDomainEvent.class,
+                event -> assertThat(event.getOrderId()).isEqualTo(order.getId()));
     }
 
     @Test
@@ -159,6 +166,7 @@ class OrderTest {
         assertThat(result.isFailure()).isTrue();
         assertThat(result.getError().getCode()).isEqualTo("order.forbidden.status.transition");
         assertThat(order.getStatus()).isEqualTo(OrderStatus.CREATED);
+        assertThat(order.getDomainEvents()).isEmpty();
     }
 
     @Test
